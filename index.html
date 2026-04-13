@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Sayang!</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --pink: #ff4d6d; --soft-pink: #ffe5ec; }
+        body {
+            margin: 0; padding: 0; font-family: 'Arial', sans-serif;
+            background-color: var(--soft-pink);
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden; text-align: center;
+        }
+        #main-card {
+            background: white; padding: 1.5rem; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 350px; width: 85%; position: relative; z-index: 10;
+        }
+        .profile-img {
+            width: 120px; height: 120px; border-radius: 50%;
+            object-fit: cover; border: 4px solid var(--pink); margin-bottom: 10px;
+        }
+        .sticker { width: 80px; height: 80px; margin: 10px auto; display: block; }
+        button {
+            background: var(--pink); color: white; border: none;
+            padding: 12px 20px; border-radius: 25px; cursor: pointer;
+            font-weight: bold; margin-top: 10px; transition: 0.2s;
+        }
+        #love-slider { width: 100%; margin: 20px 0; accent-color: var(--pink); }
+        .hidden { display: none; }
+        
+        /* Bunga Berterbangan */
+        .flower {
+            position: fixed; top: -10%; z-index: 1;
+            font-size: 24px; pointer-events: none;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="main-card">
+        <div id="step-intro">
+            <img src="https://i.ibb.co.com/YFr3McdK/IMG-5207.png" alt="Foto Cowok" class="profile-img">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3JmVwPXYxX3N0aWNrZXJzX3NlYXJjaCZjdD1z/cmCHuk53AiFY9ZXL6h/giphy.gif" class="sticker">
+            <h3>Klik 10x kalau sayang! 😜</h3>
+            <p id="count-text" style="color:var(--pink); font-weight:bold;">Klik: 0/10</p>
+            <button id="btn-troll" onclick="moveButton()">Klik Aku!</button>
+        </div>
+
+        <div id="step-kado" class="hidden">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3JmVwPXYxX3N0aWNrZXJzX3NlYXJjaCZjdD1z/MDJ9IbMvLUFTO/giphy.gif" class="sticker">
+            <h3>Hehe, sabar ya! 😂</h3>
+            <p>Mau kado apa nih?</p>
+            <input type="text" id="kado-input" placeholder="Isi keinginanmu..." style="padding:10px; width:80%; border-radius:10px; border:1px solid #ccc;"><br>
+            <button onclick="nextStep('step-date')">Lanjut</button>
+        </div>
+
+        <div id="step-date" class="hidden">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3JmVwPXYxX3N0aWNrZXJzX3NlYXJjaCZjdD1z/L4lvB7Pz7SuVMDW07R/giphy.gif" class="sticker">
+            <h3>Terus mau ngedate dimana?</h3>
+            <select id="date-input" style="padding:10px; width:85%; border-radius:10px;">
+                <option value="Ketoprak">Makan ketoprak pinggir jalan</option>
+                <option value="Bulan">Ke Bulan naik ojek</option>
+                <option value="Hati">Stay di hati aku selamanya</option>
+            </select><br>
+            <button onclick="nextStep('step-swipe')">Kirim!</button>
+        </div>
+
+        <div id="step-swipe" class="hidden">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3JmVwPXYxX3N0aWNrZXJzX3NlYXJjaCZjdD1z/X7fI0vInFpYqY/giphy.gif" class="sticker">
+            <h3>Geser cintanya sampai 1000%!</h3>
+            <input type="range" id="love-slider" min="0" max="1000" value="0" oninput="updateLove(this.value)">
+            <h1 id="love-val">0%</h1>
+            <div id="final-msg" class="hidden">
+                <h2 style="color:var(--pink);">I LOVE YOU MORE! ❤️</h2>
+                <p>Happy Birthday, Ganteng!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let clickCount = 0;
+        function moveButton() {
+            clickCount++;
+            const btn = document.getElementById('btn-troll');
+            document.getElementById('count-text').innerText = `Klik: ${clickCount}/10`;
+            if (clickCount < 10) {
+                const x = Math.random() * (window.innerWidth - 100);
+                const y = Math.random() * (window.innerHeight - 50);
+                btn.style.position = 'fixed';
+                btn.style.left = x + 'px';
+                btn.style.top = y + 'px';
+            } else {
+                btn.style.position = 'static';
+                nextStep('step-kado');
+            }
+        }
+        function nextStep(id) {
+            document.querySelectorAll('#main-card > div').forEach(d => d.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function updateLove(val) {
+            document.getElementById('love-val').innerText = val + '%';
+            if (val >= 1000) {
+                document.getElementById('final-msg').classList.remove('hidden');
+                startFlowerRain();
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+        function startFlowerRain() {
+            setInterval(() => {
+                const f = document.createElement('div');
+                f.classList.add('flower');
+                f.innerHTML = '🌸';
+                f.style.left = Math.random() * 100 + 'vw';
+                f.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                document.body.appendChild(f);
+                setTimeout(() => f.remove(), 5000);
+            }, 200);
+        }
+    </script>
+</body>
+</html>
